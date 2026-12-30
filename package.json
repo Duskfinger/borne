@@ -1,0 +1,25 @@
+{
+  "name": "borne",
+  "productName": "Borne",
+  "version": "0.3.1",
+  "description": "Ride real roads on your smart trainer",
+  "author": "Borne contributors",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "main": "main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.mjs",
+    "test:app": "node test/app/run.mjs",
+    "dist": "electron-builder --publish never"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.12.2",
+    "pngjs": "^7.0.0"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}

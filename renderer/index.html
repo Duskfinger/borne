@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Borne</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://s3.amazonaws.com https://tiles.maps.eox.at https://ibasemaps-api.arcgis.com https://tiles.openfreemap.org; worker-src 'self' blob:; font-src 'self'">
+<link rel="stylesheet" href="/vendor/maplibre-gl.css"><link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="world" aria-hidden="true"></div>
+<header id="top"><nav id="nav" class="glass" aria-label="Main"></nav><div id="kit"></div></header>
+<main id="panel" class="glass" tabindex="-1"></main>
+<section id="card" class="glass" aria-live="polite" hidden></section>
+<div id="ride" hidden></div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

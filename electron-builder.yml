@@ -1,0 +1,36 @@
+appId: app.borne.desktop
+productName: Borne
+publish: null
+directories:
+  output: dist
+  buildResources: build
+files:
+  - main/**
+  - shared/**
+  - renderer/**
+  - package.json
+  - LICENSE
+  - THIRD-PARTY.md
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]
+nsis:
+  oneClick: true
+  perMachine: false
+  createDesktopShortcut: true
+  artifactName: Borne-Setup-${version}.${ext}
+mac:
+  icon: build/icon.icns
+  category: public.app-category.healthcare-fitness
+  # "-" signs the app without an Apple developer account. See README, "Signing".
+  identity: "-"
+  hardenedRuntime: false
+  extendInfo:
+    NSBluetoothAlwaysUsageDescription: Borne connects to your trainer and heart rate strap over Bluetooth.
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+dmg:
+  artifactName: Borne-${version}-${arch}.${ext}
