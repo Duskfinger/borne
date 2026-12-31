@@ -16,7 +16,7 @@ After changing anything visual, run `npm run test:app screens` and look at the p
 - `shared/` has no browser or Electron code, so it runs in plain Node tests
   - `route.js`: evenly spaced points every 10 m, height smoothing, gradients, climb finding
   - `physics.js`: speed from power, gradient, weight, rolling resistance and drag
-  - `session.js`: one ride. `tick()` moves the rider, `command()` says what the trainer should do, `samples` is the recording
+  - `session.js`: one ride. `tick()` moves the rider, `command()` says what the trainer should do, `samples` is the recording. `route` is null for a workout without a map, and then positions and heights are null too, never 0
   - `workouts.js`: the text format (`5x(3m 115%, 3m 50%)`), the built-in library, `.zwo` import
   - `protocol.js`: byte formats for Tacx FE-C over Bluetooth, FTMS, cycling power and heart rate
 - `main/` is the Electron main process. `main.js` holds the `api` object, and the screens call it with `borne.call(name, ...args)`. `catalog.js` is the route library, stored as waypoints. `sources.js` fetches roads, places and heights. `fit.js` reads and writes FIT files. `strava.js` handles sign-in and uploads

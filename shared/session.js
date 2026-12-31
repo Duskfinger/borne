@@ -1,7 +1,10 @@
 // One ride: moves you along the road, runs the workout, tells the trainer what to do, records everything.
+// A workout can also run without a route. Then the road is flat, and no position or height is recorded.
 import { at, foldDistance } from './route.js';
 import { stepSpeed } from './physics.js';
 import { targetAt, duration } from './workouts.js';
+
+const fix = (x, n) => x == null ? null : +x.toFixed(n);
 
 export class Session {
   constructor({ route, settings, workout = null, ghost = null, startAt = Date.now() }) {
@@ -13,6 +16,7 @@ export class Session {
     this.pos = this.locate();
   }
   locate() {
+    if (!this.route) return { d: this.d, lat: null, lng: null, ele: null, grade: 0, dir: 1, lap: 0 };
     const f = foldDistance(this.route, this.d), p = at(this.route, f.d);
     return { ...p, grade: p.grade * f.dir, dir: f.dir, lap: f.lap };
   }
@@ -29,7 +33,7 @@ export class Session {
     const pedalling = power >= 10;
     if (this.auto) { if (!pedalling) return; this.auto = false; this.idle = 0; }
     this.idle = pedalling ? 0 : this.idle + dt;
-    this.v = stepSpeed(this.v, power, this.pos.grade, this.pos.ele, dt, this.settings);
+    this.v = stepSpeed(this.v, power, this.pos.grade, this.pos.ele ?? 0, dt, this.settings);
     const limit = this.workout && !this.workoutDone ? 5 : 3;
     if (this.idle > limit && (this.v < 0.3 || (this.workout && !this.workoutDone))) { this.auto = true; this.v = 0; return; }
 
@@ -42,7 +46,7 @@ export class Session {
     if (this.workout && !this.workoutDone) {
       this.wt += dt;
       if (this.wt >= this.workout.total) { this.workoutDone = true; this.finished = true; }
-    } else if (!this.workout && this.d >= this.route.total && !this.extended) { this.finished = true; }
+    } else if (this.route && !this.workout && this.d >= this.route.total && !this.extended) { this.finished = true; }
 
     // If your cadence collapses against a fixed target, let the target go and bring it back as you recover.
     const cad = sensors.cadence;
@@ -53,7 +57,7 @@ export class Session {
 
     const last = this.samples[this.samples.length - 1];
     if (!last || now - last.t >= 990) this.samples.push({
-      t: now, lat: +this.pos.lat.toFixed(6), lng: +this.pos.lng.toFixed(6), e: +this.pos.ele.toFixed(1), d: +this.d.toFixed(1), v: +this.v.toFixed(2),
+      t: now, lat: fix(this.pos.lat, 6), lng: fix(this.pos.lng, 6), e: fix(this.pos.ele, 1), d: +this.d.toFixed(1), v: +this.v.toFixed(2),
       p: Math.round(power), hr: sensors.hr || null, c: sensors.cadence ?? null, g: +this.pos.grade.toFixed(1), w: this.target() ? Math.round(this.target()) : null, s: +this.t.toFixed(1),
     });
   }

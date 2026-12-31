@@ -3,7 +3,7 @@
 Ride real roads on your smart trainer. Borne reads the gradient from a route, sets your trainer's resistance to match, and shows you riding it on a 3D map.
 
 - **Routes:** 43 well-known climbs and big rides, search for places and signed cycle routes, or bring your own GPX, TCX or FIT file
-- **Workouts:** 26 built in, from recovery to VO2 max, plus a builder and Zwift workout import
+- **Workouts:** 26 built in, from recovery to VO2 max, ridden on a road or with no map at all, plus a builder and Zwift workout import
 - **Ghosts:** race your own past rides
 - **Strava:** upload from the app, or ride your outdoor rides again
 

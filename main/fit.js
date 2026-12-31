@@ -28,7 +28,7 @@ export function writeRide({ samples: S, summary: U }) {
   timer(start, 0); let prev = null;
   for (const s of S) {
     if (prev && s.t - prev.t > 4000) { timer(time(prev.t), 4); timer(time(s.t), 0); }
-    w.message(20, [[253, U32, time(s.t)], [0, S32, s.lat * k], [1, S32, s.lng * k], [78, U32, s.e, 5, 500], [5, U32, s.d, 100], [73, U32, s.v, 1000], [7, U16, s.p], [3, U8, s.hr || null], [4, U8, s.c], [9, S16, s.g, 100]]); prev = s;
+    w.message(20, [[253, U32, time(s.t)], [0, S32, s.lat == null ? null : s.lat * k], [1, S32, s.lng == null ? null : s.lng * k], [78, U32, s.e, 5, 500], [5, U32, s.d, 100], [73, U32, s.v, 1000], [7, U16, s.p], [3, U8, s.hr || null], [4, U8, s.c], [9, S16, s.g, 100]]); prev = s;
   }
   timer(end, 4);
   w.message(19, [[254, U16, 0], [253, U32, end], [0, E, 9], [1, E, 1], [2, U32, start], [7, U32, U.elapsed, 1000], [8, U32, U.moving, 1000], [9, U32, U.distance, 100], [11, U16, U.kj], [15, U8, U.avgHr], [16, U8, U.maxHr], [17, U8, U.avgCadence], [19, U16, U.avgPower], [20, U16, U.maxPower], [21, U16, U.climbed], [25, E, 2], [33, U16, U.normalised], [39, E, 58], [41, U32, U.kj, 1000], [110, U32, U.avgSpeed, 1000], [111, U32, U.maxSpeed, 1000]]);

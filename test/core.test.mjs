@@ -57,6 +57,11 @@ test('a workout holds target power, eases when the cadence collapses, and ends',
   go(30, 150); assert.deepEqual(s.command(), { mode: 'power', watts: 150 }); go(40, 250); assert.equal(s.command().watts, 250); s.bias = 0.9; assert.equal(s.command().watts, 225); s.bias = 1;
   go(6, 100, 35); assert.ok(s.command().watts < 200); go(20, 250, 88); assert.equal(s.command().watts, 250); s.skip(); go(2, 200); assert.equal(s.command().mode, 'slope'); go(130, 150); assert.ok(s.workoutDone && s.finished);
 });
+test('a workout runs without a route, on the flat, and records no position', () => {
+  const s = new Session({ route: null, settings: cfg, workout: { name: 'x', steps: parseWorkout('1m 60%, 1m free') } }); let now = 0; const go = (n, p) => { for (let i = 0; i < n; i++) { now += 1000; s.tick(1, { power: p, cadence: 88 }, now); } };
+  go(30, 150); assert.deepEqual(s.command(), { mode: 'power', watts: 150 }); go(40, 200); assert.deepEqual(s.command(), { mode: 'slope', grade: 0 }); go(60, 200); assert.ok(s.workoutDone && s.finished);
+  assert.ok(s.samples.length > 100 && s.samples.every(x => x.lat === null && x.lng === null && x.e === null && x.g === 0)); const u = s.summary(); assert.ok(u.distance > 500 && u.climbed === 0 && u.avgPower > 150); s.keepRiding(); go(60, 200); assert.ok(!s.finished && s.d > u.distance);
+});
 test('the ghost gap has the right sign', () => {
   const r = buildRoute(line(5, 0)), s = new Session({ route: r, settings: cfg, ghost: { track: [[0, 0], [1000, 5000]] } }); let now = 0; for (let i = 0; i < 120; i++) { now += 1000; s.tick(1, { power: 250, cadence: 90 }, now); }
   assert.ok(s.d > s.ghostAt() && s.ghostGap() > 0); assert.equal(foldDistance(r, r.total + 100).dir, -1);

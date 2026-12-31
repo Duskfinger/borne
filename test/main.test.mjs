@@ -7,6 +7,7 @@ import { Strava, PORT } from '../main/strava.js';
 import { Store, safeId } from '../main/store.js';
 import { buildRoute, haversine } from '../shared/route.js';
 import { Session } from '../shared/session.js';
+import { parseWorkout } from '../shared/workouts.js';
 
 // A made-up hairpin climb and a made-up rider
 const climb = Array.from({ length: 700 }, (_, i) => ({ lat: 45 + i * 0.00012, lng: 6 + Math.sin(i / 25) * 0.004, ele: 700 + i * 1.1 }));
@@ -41,6 +42,15 @@ print(json.dumps({'n':len(r),'last':r[-1],'s':s,'lap':lap,'act':act,'ev':ev,'fid
   assert.equal(py.n, ride.samples.length); assert.deepEqual(py.kinds, ['activity', 'device_info', 'event', 'file_id', 'lap', 'record', 'session']); assert.deepEqual(py.ev, ['start', 'stop_all', 'start', 'stop_all']); assert.equal(py.fid.type, 'activity');
   assert.equal(py.s.sport, 'cycling'); assert.equal(py.s.sub_sport, 'virtual_activity'); assert.ok(Math.abs(py.s.total_distance - U.distance) < 0.1); assert.equal(py.s.avg_power, U.avgPower); assert.equal(py.s.normalized_power, U.normalised); assert.equal(py.s.total_ascent, U.climbed); assert.equal(py.s.max_heart_rate, U.maxHr); assert.ok(Math.abs(py.s.enhanced_avg_speed - U.avgSpeed) < 0.01); assert.ok(Math.abs(py.s.total_timer_time - U.moving) < 0.01);
   assert.equal(py.lap.avg_power, U.avgPower); assert.equal(py.lap.sub_sport, 'virtual_activity'); assert.equal(py.act.type, 'manual'); assert.equal(py.act.event, 'activity'); assert.equal(py.last.power, S.p); assert.equal(py.last.heart_rate, S.hr); assert.ok(Math.abs(py.last.enhanced_altitude - S.e) < 0.2 && Math.abs(py.last.enhanced_speed - S.v) < 0.01 && Math.abs(py.last.grade - S.g) < 0.02); assert.ok(route.total > 5000);
+});
+test('a workout without a map leaves positions out of the FIT file', { skip: !python && 'needs Python with fitdecode' }, () => {
+  const s = new Session({ route: null, settings: { rider: 75, bike: 8, ftp: 250 }, workout: { name: 'x', steps: parseWorkout('2m 60%') } }); for (let t = 0; t < 150; t++) s.tick(1, { power: 150, hr: 120, cadence: 85 }, 1.8e12 + t * 1000);
+  const buf = writeFit({ samples: s.samples, summary: s.summary() }), out = path.join(os.tmpdir(), 'borne-test-nomap.fit'); fs.writeFileSync(out, buf); assert.throws(() => readRoute(buf, 'x.fit'), /no GPS track/);
+  const r = JSON.parse(execFileSync(python, ['-c', `
+import fitdecode,json,sys
+with fitdecode.FitReader(sys.argv[1],check_crc=fitdecode.CrcCheck.RAISE) as f:
+  print(json.dumps([[m.get_value(k,fallback=None) for k in ('position_lat','position_long','enhanced_altitude','power','heart_rate')] for m in f if isinstance(m,fitdecode.FitDataMessage) and m.name=='record']))`, out]).toString());
+  assert.equal(r.length, s.samples.length); assert.ok(r.every(x => x[0] === null && x[1] === null && x[2] === null)); assert.deepEqual(r.at(-1).slice(3), [150, 120]);
 });
 test('GPX and TCX files are read, and bad files get a clear message', () => {
   const g = readRoute(Buffer.from('<?xml version="1.0"?><gpx><trk><name>Test &amp; hill</name><trkseg><trkpt lat="45" lon="6"><ele>500</ele></trkpt><trkpt lat="45.01" lon="6"/></trkseg></trk></gpx>'), 'a.gpx'); assert.equal(g.name, 'Test & hill'); assert.equal(g.points[1].ele, null);
